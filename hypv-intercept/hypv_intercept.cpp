@@ -288,6 +288,7 @@ static void* exit_thread(void *fds)
     struct pollfd *pfds = (struct pollfd *)fds;
     int fd_index = pfds[0].fd & HYPV_HANDLE_MASK;
     struct pollfd exit_fd;
+    int rc = 0;
 
     if (fd_index >= MAX_HVFE_HANDLE) {
         HYP_VIDEO_MSG_ERROR("invalid fd index %d", fd_index);
@@ -297,9 +298,14 @@ static void* exit_thread(void *fds)
         exit_fd.events = POLLIN | POLLERR;
         exit_fd.fd = pfds[1].fd;
 
-        poll(&exit_fd, 1, POLL_TIMEOUT);
+        rc = poll(&exit_fd, 1, POLL_TIMEOUT);
+        if (!rc) {
+            HYP_VIDEO_MSG_ERROR("Poll timedout");
+        } else if (rc < 0 && errno != EINTR && errno != EAGAIN) {
+            HYP_VIDEO_MSG_ERROR("Error while polling: %d, errno = %d", rc, errno);
+        }
 
-        if ((exit_fd.revents & POLLIN) || (exit_fd.revents & POLLERR)) {
+        if ((exit_fd.revents & POLLIN) || (exit_fd.revents & POLLERR) || (rc <= 0)) {
             handle->exit_flag = true;
             pthread_cond_signal(&handle->cond);
         }
