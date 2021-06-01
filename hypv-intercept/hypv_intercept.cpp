@@ -48,7 +48,7 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define HYPV_HANDLE_SIGNATURE       0x2bcd0000
 #define HYPV_HANDLE_SIGNATURE_MASK  0xffff0000
 #define HYPV_HANDLE_MASK            0x0000ffff
-#define POLL_TIMEOUT                0xffffffff
+#define POLL_TIMEOUT                0x7fffffff
 #define MAX_EVENTS                  32
 
 #define IS_HYPERVISOR_VIDEO_HANDLE(fd) ((fd & HYPV_HANDLE_SIGNATURE_MASK)==HYPV_HANDLE_SIGNATURE)
@@ -333,7 +333,6 @@ int hypv_poll(struct pollfd *fds, nfds_t nfds, int timeout)
             clock_gettime(CLOCK_REALTIME, &ts);
             ts.tv_sec += timeout / 1000;
             ts.tv_nsec = 0;
-            fds[1].revents = fds[0].revents = 0;
 
             if (handle->thread_id == 0) {
                 if (pthread_create(&handle->thread_id, 0, exit_thread, fds)) {
