@@ -125,6 +125,10 @@ AC_ARG_WITH([sanitized-headers],
         [AS_HELP_STRING([--with-sanitized-headers=DIR],[location of the sanitized Linux kernel headers])],
         [CPPFLAGS="$CPPFLAGS -I $withval"])
 
+AC_ARG_WITH([vidc-headers],
+        [AS_HELP_STRING([--with-vidc-headers=DIR],[location of the vidc Linux kernel headers])],
+        [CPPFLAGS="$CPPFLAGS -I $withval"])
+
 AC_ARG_WITH([glib-headers],
         [AS_HELP_STRING([--with-binder-inc=DIR],[location of common headers])],
         [CPPFLAGS="$CPPFLAGS -I$withval"])
