@@ -1016,7 +1016,7 @@ int32_t C2DColorConverter::dumpOutput(char * filename, char mode) {
         bpp = 2;
       } else if (mDstFormat == RGBA8888  || mDstFormat == RGBA8888_UBWC) {
         bpp = 4;
-      } else if(mDstFormat == BGR888) {
+      } else if (mDstFormat == BGR888) {
          bpp = 3;
       }
 
