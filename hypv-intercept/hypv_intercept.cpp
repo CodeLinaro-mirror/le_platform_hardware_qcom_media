@@ -48,7 +48,7 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define HYPV_HANDLE_SIGNATURE       0x2bcd0000
 #define HYPV_HANDLE_SIGNATURE_MASK  0xffff0000
 #define HYPV_HANDLE_MASK            0x0000ffff
-#define POLL_TIMEOUT                0xffffffff
+#define POLL_TIMEOUT                0x7fffffff
 #define MAX_EVENTS                  32
 
 #define IS_HYPERVISOR_VIDEO_HANDLE(fd) ((fd & HYPV_HANDLE_SIGNATURE_MASK)==HYPV_HANDLE_SIGNATURE)
@@ -288,6 +288,7 @@ static void* exit_thread(void *fds)
     struct pollfd *pfds = (struct pollfd *)fds;
     int fd_index = pfds[0].fd & HYPV_HANDLE_MASK;
     struct pollfd exit_fd;
+    int rc = 0;
 
     if (fd_index >= MAX_HVFE_HANDLE) {
         HYP_VIDEO_MSG_ERROR("invalid fd index %d", fd_index);
@@ -297,9 +298,14 @@ static void* exit_thread(void *fds)
         exit_fd.events = POLLIN | POLLERR;
         exit_fd.fd = pfds[1].fd;
 
-        poll(&exit_fd, 1, POLL_TIMEOUT);
+        rc = poll(&exit_fd, 1, POLL_TIMEOUT);
+        if (!rc) {
+            HYP_VIDEO_MSG_ERROR("Poll timedout");
+        } else if (rc < 0 && errno != EINTR && errno != EAGAIN) {
+            HYP_VIDEO_MSG_ERROR("Error while polling: %d, errno = %d", rc, errno);
+        }
 
-        if ((exit_fd.revents & POLLIN) || (exit_fd.revents & POLLERR)) {
+        if ((exit_fd.revents & POLLIN) || (exit_fd.revents & POLLERR) || (rc <= 0)) {
             handle->exit_flag = true;
             pthread_cond_signal(&handle->cond);
         }
@@ -333,7 +339,6 @@ int hypv_poll(struct pollfd *fds, nfds_t nfds, int timeout)
             clock_gettime(CLOCK_REALTIME, &ts);
             ts.tv_sec += timeout / 1000;
             ts.tv_nsec = 0;
-            fds[1].revents = fds[0].revents = 0;
 
             if (handle->thread_id == 0) {
                 if (pthread_create(&handle->thread_id, 0, exit_thread, fds)) {
