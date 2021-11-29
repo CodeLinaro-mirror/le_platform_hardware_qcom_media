@@ -298,11 +298,20 @@ static void* exit_thread(void *fds)
         exit_fd.events = POLLIN | POLLERR;
         exit_fd.fd = pfds[1].fd;
 
-        rc = poll(&exit_fd, 1, POLL_TIMEOUT);
-        if (!rc) {
-            HYP_VIDEO_MSG_ERROR("Poll timedout");
-        } else if (rc < 0 && errno != EINTR && errno != EAGAIN) {
-            HYP_VIDEO_MSG_ERROR("Error while polling: %d, errno = %d", rc, errno);
+        while (1) {
+            rc = poll(&exit_fd, 1, POLL_TIMEOUT);
+            if (!rc) {
+                HYP_VIDEO_MSG_ERROR("Poll Timeout");
+                break;
+            } else if (rc < 0 && errno != EINTR && errno != EAGAIN) {
+                HYP_VIDEO_MSG_ERROR("Error while polling: %d, errno = %d", rc, errno);
+                break;
+            } else if (rc < 0 && (errno == EINTR || errno == EAGAIN)) {
+                HYP_VIDEO_MSG_INFO("Poll retry");
+            } else if (rc > 0) {
+                HYP_VIDEO_MSG_INFO("Poll Success");
+                break;
+            }
         }
 
         if ((exit_fd.revents & POLLIN) || (exit_fd.revents & POLLERR) || (rc <= 0)) {
@@ -310,7 +319,6 @@ static void* exit_thread(void *fds)
             pthread_cond_signal(&handle->cond);
         }
     }
-
     return NULL;
 }
 
@@ -348,6 +356,7 @@ int hypv_poll(struct pollfd *fds, nfds_t nfds, int timeout)
             }
 
             pthread_mutex_lock(&handle->lock);
+
             if (!NUM_PENDING_EVENTS(handle->event_q_front, handle->event_q_rear) &&
                 !handle->exit_flag) {
                 ret = pthread_cond_timedwait(&handle->cond, &handle->lock, &ts);
@@ -364,6 +373,9 @@ int hypv_poll(struct pollfd *fds, nfds_t nfds, int timeout)
                 if (handle->exit_flag == true) {
                     HYP_VIDEO_MSG_INFO("hyp poll exit");
                     fds[1].revents = POLLIN;
+                    if(handle->thread_id != 0) {
+                        pthread_join(handle->thread_id, NULL);
+                    }
                     handle->exit_flag = false;
                     handle->thread_id = 0;
                 } else {
