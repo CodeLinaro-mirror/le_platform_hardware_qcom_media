@@ -118,6 +118,7 @@ enum ColorConvertFormat {
     VENUS_P010,
     CbYCrY,
     BGR888,
+    ARGB8888,
     NO_COLOR_FORMAT
 };
 

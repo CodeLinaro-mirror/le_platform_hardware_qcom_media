@@ -589,6 +589,11 @@ uint32_t C2DColorConverter::getC2DFormat(ColorConvertFormat format, bool isSourc
     switch (format) {
         case RGB565:
             return C2D_COLOR_FORMAT_565_RGB;
+        case ARGB8888:
+            C2DFormat = C2D_COLOR_FORMAT_8888_ARGB | C2D_FORMAT_SWAP_ENDIANNESS;
+            if (isSource)
+                C2DFormat |= C2D_FORMAT_PREMULTIPLIED;
+            return C2DFormat;
         case RGBA8888:
             C2DFormat = C2D_COLOR_FORMAT_8888_RGBA | C2D_FORMAT_SWAP_ENDIANNESS;
             if (isSource)
@@ -633,6 +638,7 @@ size_t C2DColorConverter::calcStride(ColorConvertFormat format, size_t width)
     switch (format) {
         case RGB565:
             return ALIGN(width, ALIGN32) * 2; // RGB565 has width as twice
+        case ARGB8888:
         case RGBA8888:
             if (mSrcStride)
                 return mSrcStride * 4;
@@ -733,6 +739,7 @@ size_t C2DColorConverter::calcSize(ColorConvertFormat format, size_t width, size
             size = alignedw * alignedh * bpp;
             size = ALIGN(size, ALIGN4K);
             break;
+        case ARGB8888:
         case RGBA8888:
             bpp = 4;
             mAdrenoComputeFmtAlignedWidthAndHeight(width, height,
@@ -954,6 +961,7 @@ C2DBytesPerPixel C2DColorConverter::calcBytesPerPixel(ColorConvertFormat format)
         case RGB565:
             bpp.numerator = 2;
             break;
+        case ARGB8888:
         case RGBA8888:
         case RGBA8888_UBWC:
             bpp.numerator = 4;
@@ -1056,7 +1064,7 @@ int32_t C2DColorConverter::dumpOutput(char * filename, char mode) {
       int bpp = 1; //bytes per pixel
       if (mDstFormat == RGB565) {
         bpp = 2;
-      } else if (mDstFormat == RGBA8888  || mDstFormat == RGBA8888_UBWC) {
+      } else if (mDstFormat == ARGB8888 || mDstFormat == RGBA8888 || mDstFormat == RGBA8888_UBWC) {
         bpp = 4;
       } else if (mDstFormat == BGR888) {
          bpp = 3;
