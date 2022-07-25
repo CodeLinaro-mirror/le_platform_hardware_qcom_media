@@ -119,6 +119,8 @@ enum ColorConvertFormat {
     CbYCrY,
     BGR888,
     ARGB8888,
+    RGBA8888_NO_PREMULTIPLIED,
+    ARGB8888_NO_PREMULTIPLIED,
     NO_COLOR_FORMAT
 };
 
