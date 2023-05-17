@@ -115,18 +115,7 @@ pl_map profile_level_converter::profile_avc_omx_to_v4l2 ({
                         V4L2_MPEG_VIDEO_H264_PROFILE_HIGH}
         });
 
-pl_map profile_level_converter::profile_avc_v4l2_to_omx ({
-            {V4L2_MPEG_VIDEO_H264_PROFILE_CONSTRAINED_BASELINE,
-                        QOMX_VIDEO_AVCProfileConstrainedBaseline},
-            {V4L2_MPEG_VIDEO_H264_PROFILE_BASELINE,
-                        QOMX_VIDEO_AVCProfileBaseline},
-            {V4L2_MPEG_VIDEO_H264_PROFILE_MAIN,
-                        QOMX_VIDEO_AVCProfileMain},
-            {V4L2_MPEG_VIDEO_H264_PROFILE_CONSTRAINED_HIGH,
-                        QOMX_VIDEO_AVCProfileConstrainedHigh},
-            {V4L2_MPEG_VIDEO_H264_PROFILE_HIGH,
-                        QOMX_VIDEO_AVCProfileHigh}
-        });
+pl_map profile_level_converter::profile_avc_v4l2_to_omx ({});
 
 pl_map profile_level_converter::profile_hevc_omx_to_v4l2 ({
             {OMX_VIDEO_HEVCProfileMain,
@@ -141,18 +130,7 @@ pl_map profile_level_converter::profile_hevc_omx_to_v4l2 ({
                         V4L2_MPEG_VIDEO_HEVC_PROFILE_MAIN_10},
         });
 
-pl_map profile_level_converter::profile_hevc_v4l2_to_omx ({
-            {V4L2_MPEG_VIDEO_HEVC_PROFILE_MAIN,
-                        OMX_VIDEO_HEVCProfileMain},
-            {V4L2_MPEG_VIDEO_HEVC_PROFILE_MAIN_10,
-                        OMX_VIDEO_HEVCProfileMain10},
-            {V4L2_MPEG_VIDEO_HEVC_PROFILE_MAIN_STILL_PICTURE,
-                        OMX_VIDEO_HEVCProfileMainStill},
-            {V4L2_MPEG_VIDEO_HEVC_PROFILE_MAIN_10,
-                        OMX_VIDEO_HEVCProfileMain10HDR10},
-            {V4L2_MPEG_VIDEO_HEVC_PROFILE_MAIN_10,
-                        OMX_VIDEO_HEVCProfileMain10HDR10Plus},
-        });
+pl_map profile_level_converter::profile_hevc_v4l2_to_omx ({});
 
 pl_map profile_level_converter::profile_mpeg2_omx_to_v4l2 ({
             {OMX_VIDEO_MPEG2ProfileSimple,
@@ -161,20 +139,13 @@ pl_map profile_level_converter::profile_mpeg2_omx_to_v4l2 ({
                         V4L2_MPEG_VIDC_VIDEO_MPEG2_PROFILE_MAIN},
         });
 
-pl_map profile_level_converter::profile_mpeg2_v4l2_to_omx ({
-            {V4L2_MPEG_VIDC_VIDEO_MPEG2_PROFILE_SIMPLE,
-                        OMX_VIDEO_MPEG2ProfileSimple},
-            {V4L2_MPEG_VIDC_VIDEO_MPEG2_PROFILE_MAIN,
-                        OMX_VIDEO_MPEG2ProfileMain},
-        });
+pl_map profile_level_converter::profile_mpeg2_v4l2_to_omx ({});
 
 pl_map profile_level_converter::profile_vp8_omx_to_v4l2 ({
             {OMX_VIDEO_VP8ProfileMain, V4L2_MPEG_VIDEO_VP8_PROFILE_0},
         });
 
-pl_map profile_level_converter::profile_vp8_v4l2_to_omx ({
-            {V4L2_MPEG_VIDEO_VP8_PROFILE_0, OMX_VIDEO_VP8ProfileMain},
-        });
+pl_map profile_level_converter::profile_vp8_v4l2_to_omx ({});
 
 pl_map profile_level_converter::profile_vp9_omx_to_v4l2 ({
             {OMX_VIDEO_VP9Profile0, V4L2_MPEG_VIDEO_VP9_PROFILE_0},
@@ -183,12 +154,7 @@ pl_map profile_level_converter::profile_vp9_omx_to_v4l2 ({
             {OMX_VIDEO_VP9Profile2HDR10Plus, V4L2_MPEG_VIDEO_VP9_PROFILE_2},
         });
 
-pl_map profile_level_converter::profile_vp9_v4l2_to_omx ({
-            {V4L2_MPEG_VIDEO_VP9_PROFILE_0, OMX_VIDEO_VP9Profile0},
-            {V4L2_MPEG_VIDEO_VP9_PROFILE_2, OMX_VIDEO_VP9Profile2},
-            {V4L2_MPEG_VIDEO_VP9_PROFILE_2, OMX_VIDEO_VP9Profile2HDR},
-            {V4L2_MPEG_VIDEO_VP9_PROFILE_2, OMX_VIDEO_VP9Profile2HDR10Plus},
-        });
+pl_map profile_level_converter::profile_vp9_v4l2_to_omx ({});
 
 pl_map profile_level_converter::level_avc_omx_to_v4l2 ({
             {OMX_VIDEO_AVCLevel1, V4L2_MPEG_VIDEO_H264_LEVEL_1_0},
@@ -213,28 +179,7 @@ pl_map profile_level_converter::level_avc_omx_to_v4l2 ({
             {OMX_VIDEO_AVCLevel62, V4L2_MPEG_VIDEO_H264_LEVEL_6_2},
         });
 
-pl_map profile_level_converter::level_avc_v4l2_to_omx ({
-            {V4L2_MPEG_VIDEO_H264_LEVEL_1_0, OMX_VIDEO_AVCLevel1},
-            {V4L2_MPEG_VIDEO_H264_LEVEL_1_1, OMX_VIDEO_AVCLevel11},
-            {V4L2_MPEG_VIDEO_H264_LEVEL_1_2, OMX_VIDEO_AVCLevel12},
-            {V4L2_MPEG_VIDEO_H264_LEVEL_1_3, OMX_VIDEO_AVCLevel13},
-            {V4L2_MPEG_VIDEO_H264_LEVEL_1B, OMX_VIDEO_AVCLevel1b},
-            {V4L2_MPEG_VIDEO_H264_LEVEL_2_0, OMX_VIDEO_AVCLevel2},
-            {V4L2_MPEG_VIDEO_H264_LEVEL_2_1, OMX_VIDEO_AVCLevel21},
-            {V4L2_MPEG_VIDEO_H264_LEVEL_2_2, OMX_VIDEO_AVCLevel22},
-            {V4L2_MPEG_VIDEO_H264_LEVEL_3_0, OMX_VIDEO_AVCLevel3},
-            {V4L2_MPEG_VIDEO_H264_LEVEL_3_1, OMX_VIDEO_AVCLevel31},
-            {V4L2_MPEG_VIDEO_H264_LEVEL_3_2, OMX_VIDEO_AVCLevel32},
-            {V4L2_MPEG_VIDEO_H264_LEVEL_4_0, OMX_VIDEO_AVCLevel4},
-            {V4L2_MPEG_VIDEO_H264_LEVEL_4_1, OMX_VIDEO_AVCLevel41},
-            {V4L2_MPEG_VIDEO_H264_LEVEL_4_2, OMX_VIDEO_AVCLevel42},
-            {V4L2_MPEG_VIDEO_H264_LEVEL_5_0, OMX_VIDEO_AVCLevel5},
-            {V4L2_MPEG_VIDEO_H264_LEVEL_5_1, OMX_VIDEO_AVCLevel51},
-            {V4L2_MPEG_VIDEO_H264_LEVEL_5_2, OMX_VIDEO_AVCLevel52},
-            {V4L2_MPEG_VIDEO_H264_LEVEL_6_0, OMX_VIDEO_AVCLevel6},
-            {V4L2_MPEG_VIDEO_H264_LEVEL_6_1, OMX_VIDEO_AVCLevel61},
-            {V4L2_MPEG_VIDEO_H264_LEVEL_6_2, OMX_VIDEO_AVCLevel62},
-        });
+pl_map profile_level_converter::level_avc_v4l2_to_omx ({});
 
 pl_map profile_level_converter::level_hevc_omx_to_v4l2 ({
             {OMX_VIDEO_HEVCMainTierLevel1,  V4L2_MPEG_VIDEO_HEVC_LEVEL_1},
@@ -252,21 +197,7 @@ pl_map profile_level_converter::level_hevc_omx_to_v4l2 ({
             {OMX_VIDEO_HEVCMainTierLevel62, V4L2_MPEG_VIDEO_HEVC_LEVEL_6_2},
         });
 
-pl_map profile_level_converter::level_hevc_v4l2_to_omx ({
-            {V4L2_MPEG_VIDEO_HEVC_LEVEL_1,   OMX_VIDEO_HEVCMainTierLevel1},
-            {V4L2_MPEG_VIDEO_HEVC_LEVEL_2,   OMX_VIDEO_HEVCMainTierLevel2},
-            {V4L2_MPEG_VIDEO_HEVC_LEVEL_2_1, OMX_VIDEO_HEVCMainTierLevel21},
-            {V4L2_MPEG_VIDEO_HEVC_LEVEL_3,   OMX_VIDEO_HEVCMainTierLevel3},
-            {V4L2_MPEG_VIDEO_HEVC_LEVEL_3_1, OMX_VIDEO_HEVCMainTierLevel31},
-            {V4L2_MPEG_VIDEO_HEVC_LEVEL_4,   OMX_VIDEO_HEVCMainTierLevel4},
-            {V4L2_MPEG_VIDEO_HEVC_LEVEL_4_1, OMX_VIDEO_HEVCMainTierLevel41},
-            {V4L2_MPEG_VIDEO_HEVC_LEVEL_5,   OMX_VIDEO_HEVCMainTierLevel5},
-            {V4L2_MPEG_VIDEO_HEVC_LEVEL_5_1, OMX_VIDEO_HEVCMainTierLevel51},
-            {V4L2_MPEG_VIDEO_HEVC_LEVEL_5_2, OMX_VIDEO_HEVCMainTierLevel52},
-            {V4L2_MPEG_VIDEO_HEVC_LEVEL_6,   OMX_VIDEO_HEVCMainTierLevel6},
-            {V4L2_MPEG_VIDEO_HEVC_LEVEL_6_1, OMX_VIDEO_HEVCMainTierLevel61},
-            {V4L2_MPEG_VIDEO_HEVC_LEVEL_6_2, OMX_VIDEO_HEVCMainTierLevel62},
-        });
+pl_map profile_level_converter::level_hevc_v4l2_to_omx ({});
 
 pl_map profile_level_converter::level_vp8_omx_to_v4l2 ({
             {OMX_VIDEO_VP8Level_Version0, V4L2_MPEG_VIDC_VIDEO_VP8_VERSION_0},
@@ -275,12 +206,7 @@ pl_map profile_level_converter::level_vp8_omx_to_v4l2 ({
             {OMX_VIDEO_VP8Level_Version3, V4L2_MPEG_VIDC_VIDEO_VP8_VERSION_3},
         });
 
-pl_map profile_level_converter::level_vp8_v4l2_to_omx ({
-            {V4L2_MPEG_VIDC_VIDEO_VP8_VERSION_0, OMX_VIDEO_VP8Level_Version0},
-            {V4L2_MPEG_VIDC_VIDEO_VP8_VERSION_1, OMX_VIDEO_VP8Level_Version1},
-            {V4L2_MPEG_VIDC_VIDEO_VP8_VERSION_2, OMX_VIDEO_VP8Level_Version2},
-            {V4L2_MPEG_VIDC_VIDEO_VP8_VERSION_3, OMX_VIDEO_VP8Level_Version3},
-        });
+pl_map profile_level_converter::level_vp8_v4l2_to_omx ({});
 
 pl_map profile_level_converter::level_mpeg2_omx_to_v4l2 ({
             {OMX_VIDEO_MPEG2LevelLL, V4L2_MPEG_VIDC_VIDEO_MPEG2_LEVEL_0},
@@ -288,11 +214,7 @@ pl_map profile_level_converter::level_mpeg2_omx_to_v4l2 ({
             {OMX_VIDEO_MPEG2LevelHL, V4L2_MPEG_VIDC_VIDEO_MPEG2_LEVEL_2},
         });
 
-pl_map profile_level_converter::level_mpeg2_v4l2_to_omx ({
-            {V4L2_MPEG_VIDC_VIDEO_MPEG2_LEVEL_0, OMX_VIDEO_MPEG2LevelLL},
-            {V4L2_MPEG_VIDC_VIDEO_MPEG2_LEVEL_1, OMX_VIDEO_MPEG2LevelML},
-            {V4L2_MPEG_VIDC_VIDEO_MPEG2_LEVEL_2, OMX_VIDEO_MPEG2LevelHL},
-        });
+pl_map profile_level_converter::level_mpeg2_v4l2_to_omx ({});
 
 pl_map profile_level_converter::level_vp9_omx_to_v4l2 ({
             {OMX_VIDEO_VP9Level1, V4L2_MPEG_VIDC_VIDEO_VP9_LEVEL_1},
@@ -309,20 +231,7 @@ pl_map profile_level_converter::level_vp9_omx_to_v4l2 ({
             {OMX_VIDEO_VP9Level61, V4L2_MPEG_VIDC_VIDEO_VP9_LEVEL_61},
         });
 
-pl_map profile_level_converter::level_vp9_v4l2_to_omx ({
-            {V4L2_MPEG_VIDC_VIDEO_VP9_LEVEL_1, OMX_VIDEO_VP9Level1},
-            {V4L2_MPEG_VIDC_VIDEO_VP9_LEVEL_11, OMX_VIDEO_VP9Level11},
-            {V4L2_MPEG_VIDC_VIDEO_VP9_LEVEL_2, OMX_VIDEO_VP9Level2},
-            {V4L2_MPEG_VIDC_VIDEO_VP9_LEVEL_21, OMX_VIDEO_VP9Level21},
-            {V4L2_MPEG_VIDC_VIDEO_VP9_LEVEL_3, OMX_VIDEO_VP9Level3},
-            {V4L2_MPEG_VIDC_VIDEO_VP9_LEVEL_31, OMX_VIDEO_VP9Level31},
-            {V4L2_MPEG_VIDC_VIDEO_VP9_LEVEL_4, OMX_VIDEO_VP9Level4},
-            {V4L2_MPEG_VIDC_VIDEO_VP9_LEVEL_41, OMX_VIDEO_VP9Level41},
-            {V4L2_MPEG_VIDC_VIDEO_VP9_LEVEL_5, OMX_VIDEO_VP9Level5},
-            {V4L2_MPEG_VIDC_VIDEO_VP9_LEVEL_51, OMX_VIDEO_VP9Level51},
-            {V4L2_MPEG_VIDC_VIDEO_VP9_LEVEL_6, OMX_VIDEO_VP9Level6},
-            {V4L2_MPEG_VIDC_VIDEO_VP9_LEVEL_61, OMX_VIDEO_VP9Level61},
-        });
+pl_map profile_level_converter::level_vp9_v4l2_to_omx ({});
 
 codec_map profile_level_converter::profile_omx_to_v4l2_map ({
             {V4L2_PIX_FMT_H264, &profile_avc_omx_to_v4l2},
@@ -368,10 +277,6 @@ void reverse_map(pl_map source_map, pl_map &dest_map)
 
 void profile_level_converter::init()
 {
-    //Below operation have race condition with dec/enc find_item() on those maps during decoding/encoding
-    //Then, statically set content of xxx_yyy_v4l2_to_omx map to avoid dynamically calling init()
-    DEBUG_PRINT_HIGH("profile_level_converter::init() is just legacy code, it's empty function now, no need to call it actually!");
-#if 0
     reverse_map(profile_avc_omx_to_v4l2, profile_avc_v4l2_to_omx);
     reverse_map(profile_hevc_omx_to_v4l2, profile_hevc_v4l2_to_omx);
     reverse_map(profile_mpeg2_omx_to_v4l2, profile_mpeg2_v4l2_to_omx);
@@ -382,7 +287,6 @@ void profile_level_converter::init()
     reverse_map(level_vp8_omx_to_v4l2, level_vp8_v4l2_to_omx);
     reverse_map(level_mpeg2_omx_to_v4l2, level_mpeg2_v4l2_to_omx);
     reverse_map(level_vp9_omx_to_v4l2, level_vp9_v4l2_to_omx);
-#endif
 }
 
 bool profile_level_converter::find_map(const codec_map &map, int key, pl_map **value_map)
