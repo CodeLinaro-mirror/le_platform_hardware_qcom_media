@@ -4205,6 +4205,10 @@ OMX_ERRORTYPE omx_vdec::free_input_buffer(OMX_BUFFERHEADERTYPE *bufferHdr)
 
             if (allocate_native_handle || m_input_external_buffer){
                 native_handle_t *nh = (native_handle_t *)bufferHdr->pBuffer;
+                if (m_input_external_buffer) {
+                    nh->data[0] = drv_ctx.ptr_inputbuffer[index].pmem_fd;
+                    //subsequent native_handle_close() will close nh->data[0]
+                }
                 native_handle_close(nh);
                 native_handle_delete(nh);
             } else {
