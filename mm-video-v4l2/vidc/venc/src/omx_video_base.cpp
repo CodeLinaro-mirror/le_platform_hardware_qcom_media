@@ -5039,7 +5039,10 @@ void omx_video::free_ion_memory(struct venc_ion *buf_ion_info)
         (unsigned int)buf_ion_info->alloc_data.flags,
         (unsigned int)buf_ion_info->alloc_data.heap_id_mask);
     if (buf_ion_info->data_fd >= 0) {
-        close(buf_ion_info->data_fd);
+        int close_rt = close(buf_ion_info->data_fd);
+        if (close_rt) {
+          DEBUG_PRINT_ERROR("close(%d) return error %d", buf_ion_info->data_fd, close_rt);
+        }
         buf_ion_info->data_fd = -1;
     }
 #ifndef USE_DMABUFHEAP
