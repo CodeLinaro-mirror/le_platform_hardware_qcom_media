@@ -1581,8 +1581,9 @@ int omx_vdec::log_input_buffers(const char *buffer_addr, int buffer_len, uint64_
             bool isVp9 = drv_ctx.decoder_format == VDEC_CODECTYPE_VP9;
             int width = drv_ctx.video_resolution.frame_width;
             int height = drv_ctx.video_resolution.frame_height;
-            int fps = drv_ctx.frame_rate.fps_numerator;
-            IvfFileHeader ivfHeader(isVp9, width, height, 1, fps, 0);
+            unsigned int ivf_timebaseDenom = 1000;
+            unsigned int ivf_timebaseNumerator = 1;
+            IvfFileHeader ivfHeader(isVp9, width, height, ivf_timebaseDenom, ivf_timebaseNumerator, 0);
             fwrite((const char *)&ivfHeader,
                     sizeof(ivfHeader),1,m_debug.infile);
          }
@@ -1590,7 +1591,11 @@ int omx_vdec::log_input_buffers(const char *buffer_addr, int buffer_len, uint64_
     if (m_debug.infile && buffer_addr && buffer_len) {
         if (!strncmp(drv_ctx.kind, "OMX.qcom.video.decoder.vp8", OMX_MAX_STRINGNAME_SIZE) ||
                 !strncmp(drv_ctx.kind, "OMX.qcom.video.decoder.vp9", OMX_MAX_STRINGNAME_SIZE)) {
-            IvfFrameHeader ivfFrameHeader(buffer_len, timeStamp);
+            //unsigned int ivf_timebaseDenom = 1000;
+            //unsigned int ivf_timebaseNumerator = 1;
+            //OMX's timeStamp unit is us
+            //In theory, ivf_timestamp = (omx_timestamp/1000000)/(ivf_timebaseNumerator/ivf_timebaseDenom)
+            IvfFrameHeader ivfFrameHeader(buffer_len, (timeStamp + 500)/1000);
             fwrite(&ivfFrameHeader, sizeof(ivfFrameHeader), 1, m_debug.infile);
         }
         fwrite(buffer_addr, buffer_len, 1, m_debug.infile);
