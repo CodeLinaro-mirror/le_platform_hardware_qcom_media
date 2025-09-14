@@ -927,11 +927,17 @@ omx_vdec::~omx_vdec()
         prefetch_buffers(PREFETCH_NON_PIXEL_BUFFER_COUNT, m_dec_secure_prefetch_size_internal, ION_IOC_DRAIN, ION_FLAG_CP_NON_PIXEL);
 
     unsubscribe_to_events(drv_ctx.video_driver_fd);
-    close(m_poll_efd);
+    int close_rt = close(m_poll_efd);
+    if (close_rt) {
+        DEBUG_PRINT_ERROR("close(%d) return error %d", m_poll_efd, close_rt);
+    }
 #ifdef HYPERVISOR
     hypv_close(drv_ctx.video_driver_fd);
 #else
-    close(drv_ctx.video_driver_fd);
+    close_rt = close(drv_ctx.video_driver_fd);
+    if (close_rt) {
+        DEBUG_PRINT_ERROR("close(%d) return err %d", drv_ctx.video_driver_fd, close_rt);
+    }
     clear_hdr10plusinfo();
 #endif
     pthread_mutex_destroy(&m_lock);
@@ -1575,8 +1581,9 @@ int omx_vdec::log_input_buffers(const char *buffer_addr, int buffer_len, uint64_
             bool isVp9 = drv_ctx.decoder_format == VDEC_CODECTYPE_VP9;
             int width = drv_ctx.video_resolution.frame_width;
             int height = drv_ctx.video_resolution.frame_height;
-            int fps = drv_ctx.frame_rate.fps_numerator;
-            IvfFileHeader ivfHeader(isVp9, width, height, 1, fps, 0);
+            unsigned int ivf_timebaseDenom = 1000;
+            unsigned int ivf_timebaseNumerator = 1;
+            IvfFileHeader ivfHeader(isVp9, width, height, ivf_timebaseDenom, ivf_timebaseNumerator, 0);
             fwrite((const char *)&ivfHeader,
                     sizeof(ivfHeader),1,m_debug.infile);
          }
@@ -1584,7 +1591,11 @@ int omx_vdec::log_input_buffers(const char *buffer_addr, int buffer_len, uint64_
     if (m_debug.infile && buffer_addr && buffer_len) {
         if (!strncmp(drv_ctx.kind, "OMX.qcom.video.decoder.vp8", OMX_MAX_STRINGNAME_SIZE) ||
                 !strncmp(drv_ctx.kind, "OMX.qcom.video.decoder.vp9", OMX_MAX_STRINGNAME_SIZE)) {
-            IvfFrameHeader ivfFrameHeader(buffer_len, timeStamp);
+            //unsigned int ivf_timebaseDenom = 1000;
+            //unsigned int ivf_timebaseNumerator = 1;
+            //OMX's timeStamp unit is us
+            //In theory, ivf_timestamp = (omx_timestamp/1000000)/(ivf_timebaseNumerator/ivf_timebaseDenom)
+            IvfFrameHeader ivfFrameHeader(buffer_len, (timeStamp + 500)/1000);
             fwrite(&ivfFrameHeader, sizeof(ivfFrameHeader), 1, m_debug.infile);
         }
         fwrite(buffer_addr, buffer_len, 1, m_debug.infile);
@@ -4205,12 +4216,19 @@ OMX_ERRORTYPE omx_vdec::free_input_buffer(OMX_BUFFERHEADERTYPE *bufferHdr)
 
             if (allocate_native_handle || m_input_external_buffer){
                 native_handle_t *nh = (native_handle_t *)bufferHdr->pBuffer;
+                if (m_input_external_buffer) {
+                    nh->data[0] = drv_ctx.ptr_inputbuffer[index].pmem_fd;
+                    //subsequent native_handle_close() will close nh->data[0]
+                }
                 native_handle_close(nh);
                 native_handle_delete(nh);
             } else {
 #ifndef USE_ION
                 // Close fd for non-secure and secure non-native-handle case
-                close(drv_ctx.ptr_inputbuffer[index].pmem_fd);
+                int close_rt = close(drv_ctx.ptr_inputbuffer[index].pmem_fd);
+                if (close_rt) {
+                    DEBUG_PRINT_ERROR("close(fd=%d) ret error %d", drv_ctx.ptr_inputbuffer[index].pmem_fd, close_rt);
+                }
 #endif
             }
             drv_ctx.ptr_inputbuffer[index].pmem_fd = -1;
@@ -4692,7 +4710,10 @@ OMX_ERRORTYPE  omx_vdec::allocate_output_buffer(
 #ifdef USE_GBM
       if(drv_ctx.gbm_device_fd >= 0) {
        DEBUG_PRINT_LOW("Close gbm device");
-       close(drv_ctx.gbm_device_fd);
+       int close_rt = close(drv_ctx.gbm_device_fd);
+       if (close_rt) {
+           DEBUG_PRINT_ERROR("close %d return error %d", drv_ctx.gbm_device_fd, close_rt);
+       }
        drv_ctx.gbm_device_fd = -1;
     }
             if (*omx_op_buf_gbm_info) {
@@ -6849,7 +6870,10 @@ bool omx_vdec::alloc_map_gbm_memory(OMX_U32 w,OMX_U32 h,int dev_fd,
     gbm_perform(GBM_PERFORM_GET_METADATA_ION_FD, bo, &meta_fd);
     if (meta_fd < 0) {
       DEBUG_PRINT_ERROR("Get bo meta fd failed");
-      close(bo_fd);
+      int close_rt = close(bo_fd);
+      if (close_rt) {
+          DEBUG_PRINT_ERROR("close fd %d return error %d", bo_fd, close_rt);
+      }
       gbm_bo_destroy(bo);
       gbm_device_destroy(gbm);
       return FALSE;
@@ -6874,7 +6898,10 @@ void omx_vdec::free_gbm_memory(struct vdec_gbm *buf_gbm_info)
 
     if (buf_gbm_info->bo) {
         if (buf_gbm_info->bo_fd) {
-            close(buf_gbm_info->bo_fd);
+            int close_rt = close(buf_gbm_info->bo_fd);
+            if (close_rt) {
+                DEBUG_PRINT_ERROR("close fd %d return err %d", buf_gbm_info->bo_fd, close_rt);
+            }
         }
         gbm_bo_destroy(buf_gbm_info->bo);
     }
@@ -6995,7 +7022,10 @@ void omx_vdec::free_ion_memory(struct vdec_ion *buf_ion_info)
         (unsigned int)buf_ion_info->alloc_data.heap_id_mask);
 
     if (buf_ion_info->data_fd >= 0) {
-        close(buf_ion_info->data_fd);
+        int close_rt = close(buf_ion_info->data_fd);
+        if (close_rt) {
+            DEBUG_PRINT_ERROR("close fd %d ret error %d", buf_ion_info->data_fd, close_rt);
+        }
         buf_ion_info->data_fd = -1;
     }
 
@@ -7053,7 +7083,10 @@ void omx_vdec::free_output_buffer_header(bool intermediate)
     }
     if (drv_ctx.gbm_device_fd >= 0) {
        DEBUG_PRINT_LOW("Close gbm device");
-       close(drv_ctx.gbm_device_fd);
+       int close_rt = close(drv_ctx.gbm_device_fd);
+       if (close_rt) {
+           DEBUG_PRINT_ERROR("close fd=%d return error %d", drv_ctx.gbm_device_fd, close_rt);
+       }
        drv_ctx.gbm_device_fd = -1;
     }
 
@@ -9366,7 +9399,10 @@ bool omx_vdec::prefetch_buffers(unsigned long prefetch_count,
         rc = true;
     }
 
-    close(ion_fd);
+    rc = close(ion_fd);
+    if (rc) {
+        DEBUG_PRINT_ERROR("close fd %d ret err %d", ion_fd, rc);
+    }
     return rc;
 }
 

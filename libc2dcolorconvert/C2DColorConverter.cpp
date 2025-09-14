@@ -1110,6 +1110,9 @@ int32_t C2DColorConverter::dumpOutput(char * filename, char mode) {
     if (ret < 0) {
       ALOGE("%s: file write failed w/ errno %s", __FUNCTION__, strerror(errno));
     }
-    close(fd);
+    int close_rt = close(fd);
+    if (close_rt) {
+      ALOGE("close(%d) return error %d", fd, close_rt);
+    }
     return ret < 0 ? ret : 0;
 }

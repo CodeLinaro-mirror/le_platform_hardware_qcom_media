@@ -422,6 +422,9 @@ int hypv_close(int fd)
         }
     } else {
         rc = close(fd);
+        if (rc) {
+            HYP_VIDEO_MSG_ERROR("close fd %d return error %d", fd, rc);
+       }
     }
 
     return rc;

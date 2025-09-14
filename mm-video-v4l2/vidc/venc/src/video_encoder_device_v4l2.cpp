@@ -1838,7 +1838,10 @@ void venc_dev::venc_close()
         }
         DEBUG_PRINT_HIGH("venc_close X");
         unsubscribe_to_events(m_nDriver_fd);
-        close(m_poll_efd);
+        int close_rt = close(m_poll_efd);
+        if (close_rt) {
+          DEBUG_PRINT_ERROR("close(%d) return error %d", m_poll_efd, close_rt);
+        }
 #ifdef HYPERVISOR
         hypv_close(m_nDriver_fd);
 #else
