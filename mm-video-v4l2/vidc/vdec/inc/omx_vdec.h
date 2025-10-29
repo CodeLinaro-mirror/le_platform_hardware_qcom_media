@@ -28,8 +28,8 @@ OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
 IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 --------------------------------------------------------------------------*/
 /*
- * Changes from Qualcomm Innovation Center, Inc. are provided under the following license:
- * Copyright (c) 2024 Qualcomm Innovation Center, Inc. All rights reserved.
+ * Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
  * SPDX-License-Identifier: BSD-3-Clause-Clear
  */
 #ifndef __OMX_VDEC_H__
@@ -384,7 +384,6 @@ struct vdec_ion {
 #ifdef USE_GBM
 struct vdec_gbm {
     int gbm_device_fd;
-    struct gbm_device *gbm;
     struct gbm_bo *bo;
     unsigned long bo_fd;
     unsigned long meta_fd;
@@ -425,6 +424,7 @@ struct video_driver_context {
 #endif
 #ifdef USE_GBM
     int gbm_device_fd;
+    struct gbm_device *gbm_dev;
     struct vdec_gbm *op_buf_gbm_info;
     struct vdec_gbm *op_intermediate_buf_gbm_info;
 #endif
@@ -903,7 +903,7 @@ class omx_vdec: public qc_omx_component
 
 #ifdef USE_GBM
         bool alloc_map_gbm_memory(OMX_U32 w,OMX_U32 h,int gbm_device_fd,
-              struct vdec_gbm *gbm_info, int flag
+              struct gbm_device *gbm_dev, struct vdec_gbm *gbm_info, int flag
 #ifdef _OUTPUT_DEINTERLACED_
               , bool intermediate
 #endif
