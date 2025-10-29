@@ -25,9 +25,9 @@ WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
 OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
 ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-Changes from Qualcomm Innovation Center, Inc. are provided under the following license:
+Changes from Qualcomm Technologies, Inc. are provided under the following license:
 
-Copyright (c) 2021, 2024 Qualcomm Innovation Center, Inc. All rights reserved.
+Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted (subject to the limitations in the
@@ -815,11 +815,12 @@ omx_vdec::omx_vdec(): m_error_propogated(false),
     clientSet_profile_level.eProfile = 0;
     clientSet_profile_level.eLevel = 0;
 #ifdef USE_GBM
-     drv_ctx.gbm_device_fd = -1;
+    drv_ctx.gbm_dev = NULL;
+    drv_ctx.gbm_device_fd = -1;
 #endif
-     m_skip_crop_update_in_reconfig = 0;
-     m_deinterlace_mode = true;
-     m_input_external_buffer = false;
+    m_skip_crop_update_in_reconfig = 0;
+    m_deinterlace_mode = true;
+    m_input_external_buffer = false;
 }
 
 static const int event_type[] = {
@@ -3846,6 +3847,7 @@ OMX_ERRORTYPE  omx_vdec::use_output_buffer(
                        drv_ctx.video_resolution.frame_width,
                        drv_ctx.video_resolution.frame_height,
                        drv_ctx.gbm_device_fd,
+                       drv_ctx.gbm_dev,
                        &drv_ctx.op_buf_gbm_info[i],
 #ifdef _OUTPUT_DEINTERLACED_
                        secure_mode ? GBM_BO_USAGE_PROTECTED_QTI : 0,
@@ -4622,6 +4624,17 @@ OMX_ERRORTYPE  omx_vdec::allocate_output_buffer(
                 DEBUG_PRINT_ERROR("opening dri device for gbm failed with fd = %d", drv_ctx.gbm_device_fd);
                 return OMX_ErrorInsufficientResources;
             }
+
+            drv_ctx.gbm_dev = gbm_create_device(drv_ctx.gbm_device_fd);
+            if (drv_ctx.gbm_dev == NULL) {
+                DEBUG_PRINT_ERROR("gbm create device failed, fd %d, ret NULL", drv_ctx.gbm_device_fd);
+                int close_rt = close(drv_ctx.gbm_device_fd);
+                if (close_rt) {
+                    DEBUG_PRINT_ERROR("close %d ret error %d", drv_ctx.gbm_device_fd, close_rt);
+                }
+                drv_ctx.gbm_device_fd = -1;
+                return OMX_ErrorInsufficientResources;
+            }
         }
 #elif defined USE_ION
         *omx_op_buf_ion_info = (struct vdec_ion *)\
@@ -4708,14 +4721,19 @@ OMX_ERRORTYPE  omx_vdec::allocate_output_buffer(
                 *omx_ptr_respbuffer = NULL;
             }
 #ifdef USE_GBM
-      if(drv_ctx.gbm_device_fd >= 0) {
-       DEBUG_PRINT_LOW("Close gbm device");
-       int close_rt = close(drv_ctx.gbm_device_fd);
-       if (close_rt) {
-           DEBUG_PRINT_ERROR("close %d return error %d", drv_ctx.gbm_device_fd, close_rt);
-       }
-       drv_ctx.gbm_device_fd = -1;
-    }
+            if(drv_ctx.gbm_dev) {
+                DEBUG_PRINT_LOW("Destroy gbm device");
+                gbm_device_destroy(drv_ctx.gbm_dev);
+                drv_ctx.gbm_dev = NULL;
+            }
+            if(drv_ctx.gbm_device_fd >= 0) {
+                DEBUG_PRINT_LOW("Close gbm device fd %d", drv_ctx.gbm_device_fd);
+                int close_rt = close(drv_ctx.gbm_device_fd);
+                if (close_rt) {
+                    DEBUG_PRINT_ERROR("close %d return error %d", drv_ctx.gbm_device_fd, close_rt);
+                }
+                drv_ctx.gbm_device_fd = -1;
+            }
             if (*omx_op_buf_gbm_info) {
                 DEBUG_PRINT_LOW("Free o/p gbm context");
                 free(*omx_op_buf_gbm_info);
@@ -4761,6 +4779,7 @@ OMX_ERRORTYPE  omx_vdec::allocate_output_buffer(
                                drv_ctx.video_resolution.frame_width,
                                drv_ctx.video_resolution.frame_height,
                                drv_ctx.gbm_device_fd,
+                               drv_ctx.gbm_dev,
                                &(*omx_op_buf_gbm_info)[i],
 #ifdef _OUTPUT_DEINTERLACED_
                                (secure_mode) ? GBM_BO_USAGE_PROTECTED_QTI : cache_flag,
@@ -6796,7 +6815,7 @@ int omx_vdec::async_message_process (void *context, void* message)
 }
 
 #ifdef USE_GBM
-bool omx_vdec::alloc_map_gbm_memory(OMX_U32 w,OMX_U32 h,int dev_fd,
+bool omx_vdec::alloc_map_gbm_memory(OMX_U32 w,OMX_U32 h,int dev_fd, struct gbm_device* gbm_dev,
 #ifdef _OUTPUT_DEINTERLACED_
                  struct vdec_gbm *op_buf_gbm_info, int flag, bool intermediate)
 #else
@@ -6805,7 +6824,6 @@ bool omx_vdec::alloc_map_gbm_memory(OMX_U32 w,OMX_U32 h,int dev_fd,
 {
 
     uint32 flags = GBM_BO_USE_SCANOUT;
-    struct gbm_device *gbm = NULL;
     struct gbm_bo *bo = NULL;
     int bo_fd = -1, meta_fd = -1;
     if (!op_buf_gbm_info || dev_fd < 0 ) {
@@ -6814,14 +6832,6 @@ bool omx_vdec::alloc_map_gbm_memory(OMX_U32 w,OMX_U32 h,int dev_fd,
     }
 
     flags |= (flag & GBM_BO_USAGE_PROTECTED_QTI);
-
-    gbm = gbm_create_device(dev_fd);
-    if (gbm == NULL) {
-       DEBUG_PRINT_ERROR("create gbm device failed");
-       return FALSE;
-    } else {
-       DEBUG_PRINT_LOW( "Successfully created gbm device");
-    }
     if (drv_ctx.output_format == VDEC_YUV_FORMAT_NV12_UBWC ||
            drv_ctx.output_format == VDEC_YUV_FORMAT_NV12_TP10_UBWC) {
 
@@ -6843,19 +6853,18 @@ bool omx_vdec::alloc_map_gbm_memory(OMX_U32 w,OMX_U32 h,int dev_fd,
        w, h, flags, drv_ctx.output_format);
 
     if (drv_ctx.output_format == VDEC_YUV_FORMAT_NV12_TP10_UBWC) {
-       bo = gbm_bo_create(gbm, w, h, GBM_FORMAT_YCbCr_420_TP10_UBWC,
+       bo = gbm_bo_create(gbm_dev, w, h, GBM_FORMAT_YCbCr_420_TP10_UBWC,
               flags);
     } else if(drv_ctx.output_format == VDEC_YUV_FORMAT_NV12 ||
               drv_ctx.output_format == VDEC_YUV_FORMAT_NV12_UBWC){
-       bo = gbm_bo_create(gbm, w, h, GBM_FORMAT_NV12,
+       bo = gbm_bo_create(gbm_dev, w, h, GBM_FORMAT_NV12,
               flags | GBM_BO_USE_RENDERING);
     } else if(drv_ctx.output_format == VDEC_YUV_FORMAT_P010_VENUS) {
-       bo = gbm_bo_create(gbm, w, h, GBM_FORMAT_P010,
+       bo = gbm_bo_create(gbm_dev, w, h, GBM_FORMAT_P010,
               flags);
     }
     if (bo == NULL) {
       DEBUG_PRINT_ERROR("no supported gbm bo for format %x", drv_ctx.output_format);
-      gbm_device_destroy(gbm);
       return FALSE;
     }
 
@@ -6863,7 +6872,6 @@ bool omx_vdec::alloc_map_gbm_memory(OMX_U32 w,OMX_U32 h,int dev_fd,
     if (bo_fd < 0) {
       DEBUG_PRINT_ERROR("Get bo fd failed");
       gbm_bo_destroy(bo);
-      gbm_device_destroy(gbm);
       return FALSE;
     }
 
@@ -6875,10 +6883,8 @@ bool omx_vdec::alloc_map_gbm_memory(OMX_U32 w,OMX_U32 h,int dev_fd,
           DEBUG_PRINT_ERROR("close fd %d return error %d", bo_fd, close_rt);
       }
       gbm_bo_destroy(bo);
-      gbm_device_destroy(gbm);
       return FALSE;
     }
-    op_buf_gbm_info->gbm = gbm;
     op_buf_gbm_info->bo = bo;
     op_buf_gbm_info->bo_fd = bo_fd;
     op_buf_gbm_info->meta_fd = meta_fd;
@@ -6906,11 +6912,6 @@ void omx_vdec::free_gbm_memory(struct vdec_gbm *buf_gbm_info)
         gbm_bo_destroy(buf_gbm_info->bo);
     }
     buf_gbm_info->bo = NULL;
-
-    if (buf_gbm_info->gbm)
-       gbm_device_destroy(buf_gbm_info->gbm);
-    buf_gbm_info->gbm = NULL;
-
     buf_gbm_info->bo_fd = -1;
     buf_gbm_info->meta_fd = -1;
 }
@@ -7081,13 +7082,18 @@ void omx_vdec::free_output_buffer_header(bool intermediate)
         free(*omx_op_buf_gbm_info);
         *omx_op_buf_gbm_info = NULL;
     }
+    if(drv_ctx.gbm_dev) {
+        DEBUG_PRINT_LOW("Destroy gbm device");
+        gbm_device_destroy(drv_ctx.gbm_dev);
+        drv_ctx.gbm_dev = NULL;
+    }
     if (drv_ctx.gbm_device_fd >= 0) {
-       DEBUG_PRINT_LOW("Close gbm device");
-       int close_rt = close(drv_ctx.gbm_device_fd);
-       if (close_rt) {
-           DEBUG_PRINT_ERROR("close fd=%d return error %d", drv_ctx.gbm_device_fd, close_rt);
-       }
-       drv_ctx.gbm_device_fd = -1;
+        DEBUG_PRINT_LOW("Close gbm device fd %d", drv_ctx.gbm_device_fd);
+        int close_rt = close(drv_ctx.gbm_device_fd);
+        if (close_rt) {
+            DEBUG_PRINT_ERROR("close fd=%d return error %d", drv_ctx.gbm_device_fd, close_rt);
+        }
+        drv_ctx.gbm_device_fd = -1;
     }
 
 #elif defined USE_ION
