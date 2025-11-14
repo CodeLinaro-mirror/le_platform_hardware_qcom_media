@@ -383,7 +383,8 @@ struct vdec_ion {
 
 #ifdef USE_GBM
 struct vdec_gbm {
-    int gbm_device_fd;
+    int gbm_device_fd; //not used any more
+    struct gbm_device *gbm; //not used any more
     struct gbm_bo *bo;
     unsigned long bo_fd;
     unsigned long meta_fd;
