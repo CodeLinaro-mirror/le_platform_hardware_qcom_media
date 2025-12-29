@@ -4222,7 +4222,13 @@ OMX_ERRORTYPE omx_vdec::free_input_buffer(OMX_BUFFERHEADERTYPE *bufferHdr)
                     nh->data[0] = drv_ctx.ptr_inputbuffer[index].pmem_fd;
                     //subsequent native_handle_close() will close nh->data[0]
                 }
+#ifndef _LINUX_
                 native_handle_close(nh);
+#else
+#ifndef USE_ION
+                native_handle_close(nh);
+#endif
+#endif
                 native_handle_delete(nh);
             } else {
 #ifndef USE_ION
