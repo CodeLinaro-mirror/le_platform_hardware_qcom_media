@@ -4210,7 +4210,7 @@ OMX_ERRORTYPE omx_vdec::free_input_buffer(OMX_BUFFERHEADERTYPE *bufferHdr)
 
     if (index < drv_ctx.ip_buf.actualcount && drv_ctx.ptr_inputbuffer) {
         if (drv_ctx.ptr_inputbuffer[index].pmem_fd >= 0) {
-            if (!secure_mode) {
+            if (!secure_mode && !m_input_external_buffer) {
                 ion_unmap(drv_ctx.ptr_inputbuffer[index].pmem_fd,
                           drv_ctx.ptr_inputbuffer[index].bufferaddr,
                           drv_ctx.ptr_inputbuffer[index].mmaped_size);
@@ -4451,8 +4451,20 @@ OMX_ERRORTYPE  omx_vdec::allocate_input_buffer(
         int rc;
         DEBUG_PRINT_LOW("Allocate input Buffer");
 #ifdef USE_ION
-        align_size = drv_ctx.ip_buf.buffer_size + 512;
-        align_size = (align_size + drv_ctx.ip_buf.alignment - 1)&(~(drv_ctx.ip_buf.alignment - 1));
+        /* For external buffer mode, internal input buffer is not used.
+         * So, just allocate one minimal buffer to occupy a single slot.
+         */
+        if (m_input_external_buffer) {
+            align_size = drv_ctx.ip_buf.alignment;
+            DEBUG_PRINT_INFO("External input buffer mode, internal input buf size %u",
+                align_size);
+        } else {
+            align_size = drv_ctx.ip_buf.buffer_size + 512;
+            align_size = (align_size + drv_ctx.ip_buf.alignment - 1)&(~(drv_ctx.ip_buf.alignment - 1));
+            DEBUG_PRINT_INFO("Non-external input buffer mode, internal input buf size %u",
+                align_size);
+        }
+
         // Input buffers are cached to make parsing faster
         bool status = alloc_map_ion_memory(
                 align_size, &drv_ctx.ip_buf_ion_info[i],
@@ -4462,7 +4474,7 @@ OMX_ERRORTYPE  omx_vdec::allocate_input_buffer(
         }
         pmem_fd = drv_ctx.ip_buf_ion_info[i].data_fd;
 #endif
-        if (!secure_mode) {
+        if (!secure_mode && !m_input_external_buffer) {
             buf_addr = (unsigned char *)ion_map(pmem_fd, drv_ctx.ip_buf.buffer_size);
             if (buf_addr == MAP_FAILED) {
 #ifdef USE_ION
